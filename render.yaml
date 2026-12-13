@@ -1,0 +1,28 @@
+# Render Blueprint: deploys ThrottleLink from the Dockerfile as a free web service.
+# Steps: push this repo to GitHub -> render.com -> New -> Blueprint -> pick the repo.
+#
+# IMPORTANT free-tier behaviour (see README "Live demo"):
+#  * the instance sleeps after ~15 min without traffic and takes about a minute to wake up;
+#  * its disk is ephemeral, so the SQLite database (all links) is wiped on every restart/redeploy/sleep.
+# That is fine for a demo, not for real use. A paid plan with a persistent disk mounted at /data fixes it.
+services:
+  - type: web
+    name: throttlelink
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Short links should use the public https origin the user typed, not Render's internal http hop.
+      - key: SERVER_FORWARDHEADERSSTRATEGY
+        value: framework
+      # Render does not document how many proxies sit in front of a service, so the per-IP limit is left on the
+      # proxy's address (all visitors share one budget) instead of trusting a header that might be forgeable.
+      # The demo limits below are raised to compensate. See README before turning trust-forwarded-for on.
+      - key: THROTTLELINK_RATELIMIT_ROUTES_SHORTEN_LIMIT
+        value: "60"
+      - key: THROTTLELINK_RATELIMIT_ROUTES_REDIRECT_LIMIT
+        value: "600"
+      - key: THROTTLELINK_RATELIMIT_ROUTES_STATS_LIMIT
+        value: "300"
+      - key: THROTTLELINK_RATELIMIT_DEFAULTRULE_LIMIT
+        value: "300"

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThrottleLink</title>
+  <meta name="description" content="A rate limited URL shortener.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 17h9m0 0-4-4m4 4-4 4M22 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try {
+      var saved = localStorage.getItem('tl-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (e) { /* storage unavailable: follow the system preference */ }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&#8594;</span>
+      <span>ThrottleLink</span>
+    </div>
+    <button id="theme-toggle" class="ghost" type="button" aria-label="Toggle light and dark mode">
+      <span id="theme-icon" aria-hidden="true">&#9680;</span>
+      <span id="theme-label">Theme</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Short links, politely rate limited.</h1>
+      <p class="muted">Paste a long URL and get a short one. No account needed.</p>
+    </section>
+
+    <section class="card" aria-labelledby="shorten-title">
+      <h2 id="shorten-title">Shorten a URL</h2>
+      <form id="shorten-form" novalidate>
+        <label for="url">Long URL</label>
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="off" required
+               placeholder="https://example.com/a/very/long/path?with=params">
+
+        <div class="row">
+          <div>
+            <label for="alias">Custom alias <span class="muted">(optional)</span></label>
+            <input id="alias" name="alias" type="text" autocomplete="off" maxlength="32"
+                   placeholder="my-link" pattern="[A-Za-z0-9_-]{3,32}">
+          </div>
+          <div>
+            <label for="expiry">Expires</label>
+            <select id="expiry" name="expiry">
+              <option value="">Never</option>
+              <option value="3600">In 1 hour</option>
+              <option value="86400">In 1 day</option>
+              <option value="604800">In 7 days</option>
+              <option value="2592000">In 30 days</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="submit" type="submit" class="primary">Shorten</button>
+      </form>
+      <p id="shorten-error" class="error" role="alert" hidden></p>
+
+      <div id="result" class="result" hidden>
+        <label for="short-url">Your short link</label>
+        <div class="copy-row">
+          <input id="short-url" type="text" readonly>
+          <button id="copy" type="button" class="primary">Copy</button>
+        </div>
+        <p class="muted small">
+          <span id="result-expiry"></span>
+          <button id="result-stats" type="button" class="link">View stats</button>
+        </p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="stats-title">
+      <h2 id="stats-title">Link stats</h2>
+      <form id="stats-form" class="inline" novalidate>
+        <div class="grow">
+          <label for="stats-code" class="sr-only">Short code or short URL</label>
+          <input id="stats-code" type="text" autocomplete="off" placeholder="Short code or short URL">
+        </div>
+        <button type="submit">Look up</button>
+      </form>
+      <p id="stats-error" class="error" role="alert" hidden></p>
+
+      <div id="stats" hidden>
+        <dl class="facts">
+          <div><dt>Total clicks</dt><dd id="stat-total">0</dd></div>
+          <div><dt>Created</dt><dd id="stat-created"></dd></div>
+          <div><dt>Expires</dt><dd id="stat-expires"></dd></div>
+        </dl>
+        <p class="muted small" id="stat-target"></p>
+        <h3>Clicks per day <span class="muted small">(UTC)</span></h3>
+        <ul id="stat-days" class="bars"></ul>
+        <p id="stat-empty" class="muted small" hidden>No clicks recorded yet.</p>
+      </div>
+    </section>
+
+    <section id="recent-section" class="card" hidden aria-labelledby="recent-title">
+      <h2 id="recent-title">Your recent links <span class="muted small">(stored only in this browser)</span></h2>
+      <ul id="recent" class="recent"></ul>
+    </section>
+  </main>
+
+  <footer class="muted small">
+    ThrottleLink &middot; Spring Boot &middot; SQLite &middot; Caffeine
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

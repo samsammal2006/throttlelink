@@ -1,0 +1,28 @@
+# Build output
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Runtime data (SQLite database and its WAL files)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local overrides that may hold secrets such as API keys
+application-local.yml
+application-local.properties
+.env

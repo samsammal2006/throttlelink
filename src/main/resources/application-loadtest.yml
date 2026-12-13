@@ -1,0 +1,18 @@
+# Activate with: java -jar target/throttlelink-1.0.0.jar --spring.profiles.active=loadtest
+# Lifts the per-client limits so k6 measures the application, not the limiter.
+# (Use the normal profile if you want to watch 429 behaviour under load.)
+throttlelink:
+  rate-limit:
+    default-rule:
+      limit: 1000000
+      window: 1m
+    routes:
+      shorten:
+        limit: 1000000
+        window: 1m
+      redirect:
+        limit: 1000000
+        window: 1m
+      stats:
+        limit: 1000000
+        window: 1m

@@ -1,0 +1,63 @@
+# ThrottleLink configuration. Every value can be overridden with environment variables
+# (relaxed binding), e.g. THROTTLELINK_RATELIMIT_ALGORITHM=TOKEN_BUCKET, THROTTLELINK_DBPATH=/data/links.db.
+server:
+  port: ${PORT:8080}      # cloud platforms inject PORT
+  shutdown: graceful
+
+spring:
+  application:
+    name: throttlelink
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+throttlelink:
+  # SQLite file (directories are created automatically).
+  db-path: ./data/throttlelink.db
+  # Public origin used in returned short URLs, e.g. https://sho.rt . Empty = derive from the request.
+  base-url: ""
+  code-length: 7
+  max-url-length: 2048
+  max-expiry-seconds: 315360000   # 10 years
+  click-flush-interval-ms: 1000
+
+  cache:
+    maximum-size: 100000
+    expire-after-write: 10m
+    negative-maximum-size: 10000   # remembers unknown codes so scans do not hit the database
+    negative-ttl: 30s
+
+  validation:
+    # Also resolve host names and reject those pointing at private space. Off by default: see README.
+    resolve-dns: false
+
+  rate-limit:
+    enabled: true
+    # FIXED_WINDOW | SLIDING_WINDOW_LOG | SLIDING_WINDOW_COUNTER | TOKEN_BUCKET
+    algorithm: SLIDING_WINDOW_COUNTER
+    max-keys: 100000
+    cleanup-interval-ms: 60000
+    # Clients are identified by IP, or by API key when the key is listed under api-keys below.
+    client-header: X-API-Key
+    # Only enable behind reverse proxies you control. The client IP is then taken from X-Forwarded-For, counting
+    # forwarded-for-hops entries from the right (1 = a single proxy). Without this, every user behind a proxy
+    # looks like the proxy's IP and they all share one rate limit.
+    trust-forwarded-for: false
+    forwarded-for-hops: 1
+    default-rule:
+      limit: 120
+      window: 1m
+    routes:
+      shorten:               # POST /api/shorten
+        limit: 10
+        window: 1m
+      redirect:              # GET /{code}
+        limit: 300
+        window: 1m
+      stats:                 # GET /api/stats/{code}
+        limit: 60
+        window: 1m
+    # Known API keys and the multiplier applied to every route limit. Ships empty on purpose:
+    # keys are secrets, so supply them via an extra config file or environment, e.g.
+    #   api-keys:
+    #     my-partner-key: 10
+    api-keys: {}

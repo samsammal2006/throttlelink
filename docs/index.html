@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThrottleLink &middot; URL shortener with a pluggable rate limiter</title>
+  <meta name="description" content="A URL shortener built with Java 17 and Spring Boot 3, protected by four interchangeable rate limiting algorithms.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 17h9m0 0-4-4m4 4-4 4M22 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root { --bg:#f6f7f9; --surface:#fff; --text:#14181f; --muted:#5b6573; --border:#d9dee6; --accent:#0f766e; --accent-text:#fff; --soft:#e0f2ef; --code:#eef1f5; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --surface:#171b22; --text:#e8ecf2; --muted:#9aa5b4; --border:#2b323d; --accent:#2dd4bf; --accent-text:#06201d; --soft:#123530; --code:#1f252e; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+    a { color:var(--accent); }
+    .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+    header.top { padding:18px 0; display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:700; display:flex; gap:10px; align-items:center; }
+    .logo { width:30px; height:30px; border-radius:8px; background:var(--accent); color:var(--accent-text); display:grid; place-items:center; }
+    .btn { display:inline-block; padding:10px 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:var(--accent-text); font-weight:600; text-decoration:none; }
+    .btn.alt { background:transparent; color:var(--accent); }
+    .hero { padding:36px 0 28px; }
+    .hero h1 { font-size:clamp(2rem,5vw,3rem); line-height:1.15; margin:0 0 12px; }
+    .hero p { font-size:1.15rem; color:var(--muted); max-width:700px; margin:0 0 22px; }
+    .hero .btn { margin-right:10px; margin-bottom:10px; }
+    .stack { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .chip { background:var(--soft); color:var(--text); border-radius:999px; padding:4px 12px; font-size:.85rem; }
+    section { padding:26px 0; }
+    h2 { margin:0 0 14px; font-size:1.5rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .card h3 { margin:0 0 6px; font-size:1.05rem; }
+    .card p { margin:0; color:var(--muted); font-size:.95rem; }
+    .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .shots figure { margin:0; }
+    .shots img { width:100%; height:auto; border-radius:12px; border:1px solid var(--border); display:block; }
+    figcaption { color:var(--muted); font-size:.9rem; margin-top:6px; }
+    table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:.92rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--soft); }
+    tr:last-child td { border-bottom:0; }
+    .scroll { overflow-x:auto; }
+    pre { background:var(--code); border:1px solid var(--border); border-radius:12px; padding:14px; overflow-x:auto; font-size:.9rem; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .flow span.node { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:.9rem; }
+    .flow span.arrow { color:var(--muted); }
+    footer { padding:30px 0 50px; color:var(--muted); font-size:.9rem; border-top:1px solid var(--border); margin-top:20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand"><span class="logo" aria-hidden="true">&#8594;</span> ThrottleLink</div>
+      <a class="btn alt" href="https://github.com/samsammal2006/throttlelink">GitHub</a>
+    </header>
+
+    <div class="hero">
+      <h1>A URL shortener with a pluggable rate limiter.</h1>
+      <p>Four rate limiting algorithms behind one interface, per-route and per-client limits, SSRF-aware URL validation and click analytics. Java 17, Spring Boot 3, SQLite.</p>
+      <a class="btn" href="https://github.com/samsammal2006/throttlelink">View the source</a>
+      <a class="btn alt" href="#run">Run it locally</a>
+      <div class="stack">
+        <span class="chip">Java 17</span><span class="chip">Spring Boot 3</span><span class="chip">SQLite</span>
+        <span class="chip">Caffeine cache</span><span class="chip">JUnit 5</span><span class="chip">JMH</span>
+        <span class="chip">k6</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span>
+      </div>
+    </div>
+
+    <section>
+      <h2>See it</h2>
+      <div class="shots">
+        <figure><img src="screenshots/short-link.png" alt="ThrottleLink form with a generated short link and copy button" loading="lazy"><figcaption>Paste a URL, optionally pick an alias and expiry, copy the short link.</figcaption></figure>
+        <figure><img src="screenshots/stats.png" alt="Link statistics showing total clicks, creation time and clicks per day" loading="lazy"><figcaption>Per-link statistics: total clicks, creation and expiry, clicks per day.</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>What is inside</h2>
+      <div class="grid">
+        <div class="card"><h3>Rate limiter core</h3><p>Fixed window, sliding window log, sliding window counter and token bucket in a framework-free package. Thread-safe per-key state, injectable clock, idle key cleanup and a cap on tracked keys.</p></div>
+        <div class="card"><h3>Limits per route and client</h3><p>Separate limits for shorten, redirect and stats. Clients are limited by IP, or by a configured API key with a multiplier. 429 responses carry Retry-After and X-RateLimit headers.</p></div>
+        <div class="card"><h3>Safe URL handling</h3><p>http and https only. Blocks localhost, private, link-local and reserved ranges, including decimal, hex, octal and IPv6 tricks, and URLs with embedded credentials.</p></div>
+        <div class="card"><h3>Fast redirects</h3><p>Caffeine cache in front of SQLite with a negative cache for unknown codes. Clicks are counted in memory and written in batches, so a redirect never waits for the database.</p></div>
+        <div class="card"><h3>Tested</h3><p>107 automated tests: per-algorithm behaviour on a fake clock, a 100-thread concurrency test, and MockMvc tests for redirects, expiry, 429s and SSRF payloads.</p></div>
+        <div class="card"><h3>Measured, not guessed</h3><p>A JMH benchmark compares the algorithms and k6 scripts load test the HTTP API. The repo ships no benchmark numbers: you run them on your own machine.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The four algorithms</h2>
+      <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>Fixed window</th><th>Sliding log</th><th>Sliding counter</th><th>Token bucket</th></tr></thead>
+        <tbody>
+          <tr><th>Accuracy</th><td>Up to 2x limit around a boundary</td><td>Exact</td><td>Close approximation</td><td>Exact for its model</td></tr>
+          <tr><th>Memory per key</th><td>O(1)</td><td>O(limit)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><th>Bursts</th><td>Boundary double burst</td><td>Never above the limit</td><td>Smoothed</td><td>Allowed up to capacity, then steady</td></tr>
+          <tr><th>Best for</th><td>Cheap quotas</td><td>Small, strict limits</td><td>General API limiting</td><td>Burst-tolerant APIs</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <div class="flow">
+        <span class="node">Client</span><span class="arrow">&rarr;</span>
+        <span class="node">Rate limit filter</span><span class="arrow">&rarr;</span>
+        <span class="node">Controller</span><span class="arrow">&rarr;</span>
+        <span class="node">Link service</span><span class="arrow">&rarr;</span>
+        <span class="node">Caffeine cache</span><span class="arrow">&rarr;</span>
+        <span class="node">SQLite</span>
+      </div>
+      <p style="color:var(--muted)">Denied requests are answered with 429 by the filter and never reach the controller. The full diagram and design decisions are in the <a href="https://github.com/samsammal2006/throttlelink#architecture">README</a>.</p>
+    </section>
+
+    <section id="run">
+      <h2>Run it locally</h2>
+      <p>Needs JDK 17+ and Maven 3.9+ (or just Docker).</p>
+<pre><code>git clone https://github.com/samsammal2006/throttlelink.git
+cd throttlelink
+mvn clean verify
+java -jar target/throttlelink-1.0.0.jar
+# open http://localhost:8080</code></pre>
+<pre><code># or with Docker
+docker compose up --build</code></pre>
+    </section>
+
+    <footer>
+      ThrottleLink &middot; MIT licensed &middot; <a href="https://github.com/samsammal2006/throttlelink">github.com/samsammal2006/throttlelink</a>
+    </footer>
+  </div>
+</body>
+</html>

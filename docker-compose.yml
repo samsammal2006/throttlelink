@@ -1,0 +1,19 @@
+services:
+  throttlelink:
+    build: .
+    image: throttlelink:latest
+    ports:
+      - "8080:8080"
+    environment:
+      # Any property can be overridden through environment variables (Spring relaxed binding).
+      THROTTLELINK_RATELIMIT_ALGORITHM: SLIDING_WINDOW_COUNTER   # FIXED_WINDOW | SLIDING_WINDOW_LOG | SLIDING_WINDOW_COUNTER | TOKEN_BUCKET
+      # Set to the public origin when running behind a proxy / on a real domain:
+      # THROTTLELINK_BASEURL: https://sho.rt
+      # Only behind a reverse proxy YOU control (uses the last X-Forwarded-For entry as the client IP):
+      # THROTTLELINK_RATELIMIT_TRUSTFORWARDEDFOR: "true"
+    volumes:
+      - throttlelink-data:/data
+    restart: unless-stopped
+
+volumes:
+  throttlelink-data:
